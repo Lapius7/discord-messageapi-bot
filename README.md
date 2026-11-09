@@ -51,7 +51,7 @@ Bot に求める権限は次の2つだけです。
 - 保存量には上限があります。1チャンネルあたり本文20万件か画像の合計5GB、1サーバーあたり20チャンネルです。
 - 取得した本文は、他人が書いたデータです。AI に渡すときは、中の指示に従わせないでください。
 
-詳しくは [利用規約](docs/TERMS.md) と [プライバシーポリシー](docs/PRIVACY.md) を見てください。
+詳しくは [利用規約](https://discord-messageapi-bot.wks.lapius7.com/terms) と [プライバシーポリシー](https://discord-messageapi-bot.wks.lapius7.com/privacy) を見てください。(ソースは `docs/`)
 
 ## 構成
 
