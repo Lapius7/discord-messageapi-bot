@@ -65,4 +65,4 @@ Discord 上の情報の扱いは、Discord のプライバシーポリシーに�
 ## 運営者と連絡先
 
 - 運営者: Lapius
-- 連絡先: <!-- 公開前に記入: 連絡用のメールアドレスまたはサポート用の Discord サーバー -->
+- 連絡先: Discord `x_lapius.xyz`、または X(Twitter)の `@Lapius7`
