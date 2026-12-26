@@ -3,6 +3,7 @@ import { api } from "./api";
 import { verifyDiscord } from "./crypto";
 import { handleInteraction } from "./interactions";
 import { internal } from "./internal";
+import { privacyPage, termsPage } from "./pages";
 import { llmsMd } from "./llms";
 import { issuerCanRead } from "./perms";
 import { Budget, reconcile, retryPending, syncChannel } from "./sync";
@@ -26,6 +27,8 @@ app.notFound((c) => new URL(c.req.url).pathname.startsWith("/v1/")
 app.onError((e, c) => { console.error(e); return errorPage(500, "エラーが発生しました", "時間をおいてもう一度お試しください。"); });
 
 const llms = (c: any) => c.text(llmsMd(new URL(c.req.url).origin), 200, { "content-type": "text/markdown; charset=utf-8", "cache-control": "public, max-age=300" });
+app.get("/terms", () => termsPage());
+app.get("/privacy", () => privacyPage());
 app.get("/llms.md", llms);
 app.get("/llms.txt", llms);
 

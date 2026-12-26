@@ -8,6 +8,7 @@
   "workers_dev": false,
   "routes": [{ "pattern": "discord-messageapi-bot.wks.lapius7.com", "custom_domain": true }],
   // 取り込みと突き合わせを 1 時間ごとに進める
+  "rules": [{ "type": "Text", "globs": ["**/*.md"], "fallthrough": true }],
   "triggers": { "crons": ["*/10 * * * *"] },
   "ratelimits": [
     { "name": "KEY_LIMITER", "namespace_id": "2001", "simple": { "limit": 60, "period": 60 } },

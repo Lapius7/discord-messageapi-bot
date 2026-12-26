@@ -1,4 +1,10 @@
 import { dget, reply } from "./discord";
+
+type Field = { name: string; value: string; inline?: boolean };
+const embed = (title: string, o: { description?: string; fields?: Field[] }) => ({
+  type: 4,
+  data: { flags: 64, allowed_mentions: { parse: [] }, embeds: [{ title, color: 0x5865f2, timestamp: new Date().toISOString(), ...o, ...(o.description ? { description: o.description.slice(0, 4000) } : {}) }] },
+});
 import { internal } from "./internal";
 import type { Env } from "./types";
 
@@ -26,36 +32,37 @@ export async function adminReply(env: Env, i: any) {
       const s = await get<any>("/admin/stats");
       if (!s) return reply("集計を取得できませんでした。");
       const act = (a: string) => s.actions.find((x: any) => x.action === a) ?? { n: 0, d1: 0, d7: 0 };
-      const line = (label: string, a: string) => { const x = act(a); return `${label}: 累計 ${num(x.n)} / 24時間 ${num(x.d1)} / 7日 ${num(x.d7)}`; };
-      return reply([
-        "**全体**",
-        `サーバー ${num(s.guilds)} / チャンネル ${num(s.channels)}(有効なキーあり ${num(s.active_channels)})/ 有効なキー ${num(s.active_keys)}`,
-        `本文 ${num(s.messages)} 件 / 画像 ${num(s.files_stored)} 枚保存(記録 ${num(s.files)} 枚)/ 容量 ${mb(s.bytes)}`,
-        line("/connect(キー発行)", "key_issued"),
-        line("キー失効", "key_revoked"),
-        line("/disconnect", "channel_deleted"),
-      ].join("\n"));
+      const f = (label: string, a: string): Field => { const x = act(a); return { name: label, value: `累計 **${num(x.n)}**\n24時間 ${num(x.d1)}\n7日 ${num(x.d7)}`, inline: true }; };
+      return embed("全体の集計", { fields: [
+        { name: "サーバー", value: num(s.guilds), inline: true },
+        { name: "チャンネル", value: `${num(s.channels)}(キー有効 ${num(s.active_channels)})`, inline: true },
+        { name: "有効なキー", value: num(s.active_keys), inline: true },
+        { name: "本文", value: `${num(s.messages)} 件`, inline: true },
+        { name: "画像", value: `${num(s.files_stored)} 枚(記録 ${num(s.files)})`, inline: true },
+        { name: "容量", value: mb(s.bytes), inline: true },
+        f("/connect(キー発行)", "key_issued"), f("キー失効", "key_revoked"), f("/disconnect", "channel_deleted"),
+      ] });
     }
     case "guilds": {
       const rows = await get<any[]>("/admin/guilds");
       if (!rows) return reply("集計を取得できませんでした。");
       const names = await Promise.all(rows.map((r) => name(env, `/guilds/${r.guild_id}`, "(取得不可)")));
-      return reply("**サーバー別(本文数の上位)**\n" + (rows.map((r, n) =>
-        `${names[n]} \`${r.guild_id}\`: ch ${num(r.channels)} / 本文 ${num(r.messages)} / 画像 ${num(r.files)} / ${mb(r.bytes)}`).join("\n") || "なし"));
+      return embed("サーバー別(本文数の上位)", { description: rows.map((r, n) =>
+        `**${names[n]}** \`${r.guild_id}\`\nch ${num(r.channels)} / 本文 ${num(r.messages)} / 画像 ${num(r.files)} / ${mb(r.bytes)}`).join("\n\n") || "なし" });
     }
     case "channels": {
       const g = sub.options?.find((o: any) => o.name === "guild")?.value;
       const rows = await get<any[]>(`/admin/channels${g ? `?guild=${encodeURIComponent(String(g))}` : ""}`);
       if (!rows) return reply("集計を取得できませんでした。サーバーIDを確認してください。");
       const names = await Promise.all(rows.map((r) => name(env, `/channels/${r.channel_id}`, "(取得不可)")));
-      return reply("**チャンネル別(本文数の上位)**\n" + (rows.map((r, n) =>
-        `#${names[n]} \`${r.channel_id}\`(サーバー \`${r.guild_id}\`): 本文 ${num(r.messages)} / 画像 ${num(r.files)} / ${mb(r.bytes)} / キー ${num(r.active_keys)}${Number(r.backfill_done) ? "" : " / 過去分取得中"}`).join("\n") || "なし"));
+      return embed("チャンネル別(本文数の上位)", { description: rows.map((r, n) =>
+        `**#${names[n]}** \`${r.channel_id}\` サーバー \`${r.guild_id}\`\n本文 ${num(r.messages)} / 画像 ${num(r.files)} / ${mb(r.bytes)} / キー ${num(r.active_keys)}${Number(r.backfill_done) ? "" : " / 過去分取得中"}`).join("\n\n") || "なし" });
     }
     case "audit": {
       const rows = await get<any[]>("/admin/audit");
       if (!rows) return reply("記録を取得できませんでした。");
-      return reply("**直近の操作(UTC)**\n" + (rows.map((r) =>
-        `${String(r.at).slice(0, 19).replace("T", " ")} ${r.action} ch \`${r.channel_id ?? "-"}\` by \`${r.actor}\``).join("\n") || "なし"));
+      return embed("直近の操作(UTC)", { description: rows.map((r) =>
+        `\`${String(r.at).slice(0, 19).replace("T", " ")}\` **${r.action}** ch \`${r.channel_id ?? "-"}\` by \`${r.actor}\``).join("\n") || "なし" });
     }
     default:
       return reply("stats / guilds / channels / audit のどれかを指定してください。");
